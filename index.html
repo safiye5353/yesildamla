@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rize Çay Bahçesi Sulama Suyu Hesaplayıcı</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f5f1;
+            color: #2c3e50;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-top: 6px solid #2e7d32;
+        }
+        h1 {
+            color: #1b5e20;
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #2e7d32;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #1b5e20;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            border-radius: 6px;
+            display: none;
+        }
+        .result-box h3 {
+            margin-top: 0;
+            color: #1b5e20;
+        }
+        .result-item {
+            font-size: 16px;
+            margin: 8px 0;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #d32f2f;
+            font-size: 19px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌿 Rize Çay Tarım Arazisi Sulama Suyu Hesaplayıcı</h1>
+    <div class="subtitle">Çay Tarım Alanları İçin Sulama Suyu Hesaplama Aracı</div>
+
+    <div class="form-group">
+        <label for="alan">1. Çay Bahçesi Büyüklüğü (Dekar / Dönüm):</label>
+        <input type="number" id="alan" value="10" min="1" step="0.5">
+    </div>
+
+    <div class="form-group">
+        <label for="donem">2. Sürgün / Gelişim Dönemi Seçiniz:</label>
+        <select id="donem">
+            <option value="3.45">Temmuz - Ağustos (En Sıcak Sürgün Dönemi - Günlük ~3.45 mm)</option>
+            <option value="2.80">Mayıs - Haziran (1. ve 2. Sürgün Dönemi - Günlük ~2.80 mm)</option>
+            <option value="2.10">Eylül - Ekim (3. Sürgün Dönemi - Günlük ~2.10 mm)</option>
+            <option value="1.92">Yıllık Ortalama Tüketim (Yıllık Toplam 701 mm)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="gun">3. Yağışsız Geçen Kurak Gün Sayısı:</label>
+        <input type="number" id="gun" value="20" min="1" max="365">
+    </div>
+
+    <div class="form-group">
+        <label for="yontem">4. Sulama Yöntemi ve Uygulama Randımanı (Ea):</label>
+        <select id="yontem">
+            <option value="0.90">Damla Sulama Sistemi (Randıman: %90)</option>
+            <option value="0.75">Yağmurlama Sulama Sistemi (Randıman: %75)</option>
+            <option value="0.50">Yüzey / Salma Sulama (Randıman: %50 - Eğimli Arazide Önerilmez)</option>
+        </select>
+    </div>
+
+    <button onclick="hesapla()">💧 Toplam Sulama Suyu İhtiyacını Hesapla</button>
+
+    <div class="result-box" id="sonucKutusu">
+        <h3>📊 Hesaplama Sonuçları</h3>
+        <div class="result-item" id="netSuText"></div>
+        <div class="result-item" id="brutSuText"></div>
+        <div class="result-item" id="toplamTonText"></div>
+    </div>
+</div>
+
+<script>
+    function hesapla() {
+        var alan = parseFloat(document.getElementById("alan").value);
+        var gunlukETc = parseFloat(document.getElementById("donem").value);
+        var gun = parseFloat(document.getElementById("gun").value);
+        var randiman = parseFloat(document.getElementById("yontem").value);
+
+        if (isNaN(alan) || isNaN(gun) || alan <= 0 || gun <= 0) {
+            alert("Lütfen geçerli bir arazi büyüklüğü ve gün sayısı giriniz.");
+            return;
+        }
+
+        // Net Su İhtiyacı (mm) = Günlük ETc * Yağışsız Gün Sayısı
+        var netSuMM = gunlukETc * gun;
+        // Toplam (Brüt) Su İhtiyacı (mm) = Net Su / Randıman
+        var brutSuMM = netSuMM / randiman;
+        // 1 mm = 1 dekar alanda 1 ton (1 m3) su demektir.
+        var toplamTon = brutSuMM * alan;
+
+        document.getElementById("netSuText").innerHTML = "• Bitki Net Su İhtiyacı (dn): <strong>" + netSuMM.toFixed(1) + " mm</strong>";
+        document.getElementById("brutSuText").innerHTML = "• Kayıplar Dahil Birim Su İhtiyacı (dt): <strong>" + brutSuMM.toFixed(1) + " mm</strong>";
+        document.getElementById("toplamTonText").innerHTML = "• " + alan + " Dekar Bahçe İçin Gereken Toplam Su: <span class='highlight'>" + toplamTon.toFixed(1) + " Ton (" + (toplamTon * 1000).toLocaleString('tr-TR') + " Litre)</span>";
+
+        document.getElementById("sonucKutusu").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
